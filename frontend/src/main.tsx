@@ -501,6 +501,34 @@ function App() {
           {active === "Sign in" ? "Create account" : "Back to sign in"}
         </button>
       )}
+      {!logged && active === "Sign in" && (
+        <div className="demo-access">
+          <button
+            type="button"
+            className="chip"
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                const { token } = await json("eval/token", {
+                  city: "Bengaluru",
+                  diet: "veg",
+                  allergens: [],
+                  budget: 500,
+                  address: "Demo address, Bengaluru",
+                });
+                sessionStorage.token = token;
+                location.reload();
+              })
+            }
+          >
+            Try demo
+          </button>
+          <p>
+            Fresh vegetarian profile in Bengaluru with a ₹500 budget. Sign out
+            to end this session.
+          </p>
+        </div>
+      )}
     </form>
   );
   const brand = (

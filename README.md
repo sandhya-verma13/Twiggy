@@ -6,6 +6,29 @@ Twiggy Genie is a food-ordering demo that lets you browse menus, build a cart in
 
 [Quick start](#quick-start) · [Local AI with Ollama](#local-ai-with-ollama) · [API and MCP](#api-and-mcp) · [Evaluation results](#evaluation-results) · [Architecture](ARCHITECTURE.md)
 
+## Reviewer guide
+
+**Local demo** ? [Open Twiggy Genie](http://localhost:5173) after [starting the services](#quick-start). A public deployment URL has not been verified. The localhost link only works on the machine running the app.
+
+### Test logins
+
+- **Try demo** opens a fresh Bengaluru account with a vegetarian diet, no saved allergens and a budget of INR 500. No password is required. Each visit through this button creates a separate account. Sign out or close the tab to discard the browser session.
+- **Create account** lets you test signup and returning-user login. Use a unique test email, a password of at least eight characters and a fictional address. Sign out, then sign in with the same credentials to check saved preferences and order history.
+- **API and MCP reviewers** can [create an isolated bearer token](#create-an-isolated-test-account). Never put the token in a public issue, screenshot or saved client configuration.
+
+### Feature status
+
+| Requirement | Status | How to verify |
+| --- | --- | --- |
+| M1 ? Auth and profiles | Implemented | Sign up, sign out and sign back in. Compare two demo sessions. |
+| M2 ? Commerce | Implemented | Search the catalogue, change quantities and follow a simulated order. |
+| M3 ? MCP | Verified locally | [Inspector smoke test](#mcp-inspector-smoke-test) checks schemas and calls all eight required tools. |
+| M4 ? Genie | Implemented with known limitations | [Try an order](#try-an-order) and compare the [recorded failures](#what-failed). |
+| M5 ? Guardrails | Tested locally | [Integration tests](tests/test_live.py) cover restrictions, expiry, replay, races and two approvals. |
+| M6 ? Evaluation | 40 intents per run | [Ollama and local rules results](#evaluation-results) include failures, usage and latency. |
+
+See [Architecture](ARCHITECTURE.md) for the system diagram, database relationships, checkout decisions and design trade-offs. See the [AI usage log](#ai-usage-log) for development assistance and runtime model behavior.
+
 ## What you can do
 
 - **Personalize orders.** Save a delivery address, diet, allergens and default budget. Each account has its own cart, conversations and orders.
@@ -219,6 +242,15 @@ The Ollama run used Qwen3 1.7B on a Windows CPU with Ollama 0.40.26. All 40 task
 
 An earlier Ollama test added an unrequested ₹100 limit to “order dosa.” The backend now ignores model-generated budgets in Ollama mode and uses explicit customer limits, the saved profile and the cart cap. A regression test covers this case.
 
+## AI usage log
+
+| Use | AI contribution | Verification and limits |
+| --- | --- | --- |
+| Development | OpenAI Codex assisted with the React interface, Python API, MCP integration, guardrails, tests, CI and documentation. | The repository contains [Python tests](tests/), [browser tests](frontend/tests/) and saved evaluation records. |
+| Local inference | Qwen3 1.7B through Ollama converts natural-language requests into structured intents. The server applies price, eligibility and approval checks. | The [Ollama run](evaluations/ollama-run.json) recorded 9,912 input tokens and 787 output tokens. Both dessert recommendation failures are listed above. |
+| Baseline | A deterministic parser runs without a language model. | The [rules run](evaluations/local-run.json) uses the same commerce tools and separate test accounts. |
+| Cloud integration | The OpenAI-compatible adapter supports streamed tool arguments. | A live OpenAI attempt was blocked by exhausted credits. No cloud model score is reported. |
+
 ## Testing
 
 Use a disposable MongoDB database whose name ends in `_test`. Seed it and start the API with the same configuration as the test process. The live tests create accounts and orders. Start Vite before running Playwright.
@@ -246,7 +278,7 @@ npm install --prefix .local --save-exact @modelcontextprotocol/inspector@2.13.0 
 node scripts/inspector.mjs
 ```
 
-The recorded checks passed 25 Python tests and one desktop/mobile Playwright flow. Inspector verified 13 typed tool schemas and executed all eight mandatory tools, including simulated placement and cancellation.
+The recorded checks passed 25 Python tests and a desktop/mobile Playwright flow and a separate two-session demo check. Inspector verified 13 typed tool schemas and executed all eight mandatory tools, including simulated placement and cancellation.
 
 ## Architecture
 
@@ -259,6 +291,30 @@ The recorded checks passed 25 Python tests and one desktop/mobile Playwright flo
 | [Datasets](datasets/README.md) | Original restaurant, dish and evaluation data |
 
 See [Architecture and checkout protocol](ARCHITECTURE.md) for the data model, trust boundaries, delivery assumptions and concurrency controls.
+
+## Submission checks
+
+### Credentials and Git history
+
+The tracked [.env.example](.env.example) contains configuration names and blank secret fields. Keep the real `.env` local. From the root, run the following before pushing.
+
+```sh
+git check-ignore .env
+python -m scripts.check_secrets
+```
+
+The [scanner](scripts/check_secrets.py) checks tracked and non-ignored files plus objects reachable through local Git refs. It looks for common token patterns and exact matches to selected local credentials. The [CI workflow](.github/workflows/ci.yml) checks out full history for this step. A clean result cannot rule out every kind of secret. If a real secret is discovered, revoke it and coordinate any history cleanup before publishing.
+
+### Private-window check
+
+Open the application in a new private window and choose **Try demo**. Add D0001 in Explore. Open a second independent browser context, choose **Try demo** again and confirm the cart is empty. The automated check creates two isolated contexts. Run it from the repository root against the local app.
+
+```sh
+cd frontend
+npx playwright test tests/demo.spec.ts
+```
+
+For a deployed instance, set `DEMO_URL` to its public HTTPS address before running the same test. Verify the link from a second device without a developer session. The test creates two demo accounts and adds one cart item without placing an order.
 
 ## Deployment notes
 

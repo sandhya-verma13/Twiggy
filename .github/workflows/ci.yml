@@ -13,12 +13,17 @@ jobs:
       AGENT_MODE: local
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Check repository and history for credentials
+        run: python -m scripts.check_secrets
       - run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: pip install -r requirements.txt
       - run: python -m scripts.seed && python -m scripts.seed
