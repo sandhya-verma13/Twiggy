@@ -970,3 +970,10 @@ pre {
     max-width: 36vw;
   }
 }
+
+.welcome [role="alert"] {
+  position: static;
+  max-width: 410px;
+  margin: 0 auto 18px;
+  border-radius: 12px;
+}

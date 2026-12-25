@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m scripts.seed && python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.13"
+      - key: PORT
+        value: "10000"
+      - key: MONGO_URI
+        sync: false
+      - key: DB_NAME
+        value: twiggy
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AGENT_MODE
+        value: local
+      - key: MCP_URL
+        value: http://127.0.0.1:10000/mcp
+      - key: FRONTEND_ORIGINS
+        value: https://twiggy-73fd.vercel.app

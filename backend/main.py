@@ -1,4 +1,6 @@
 import asyncio
+import os
+from fastapi.middleware.cors import CORSMiddleware
 import json
 import inspect
 import re
@@ -61,6 +63,25 @@ class Gate:
 
 
 app.add_middleware(Gate)
+
+origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_methods=["GET", "POST", "PUT"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+
+@app.get("/healthz")
+async def health():
+    await db.command("ping")
+    return {"status": "ok"}
 
 
 def register(fn):

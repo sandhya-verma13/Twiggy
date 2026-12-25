@@ -83,3 +83,22 @@ test("signup, commerce, tracking and mobile chat", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
 });
+
+test("signup handles a missing API without exposing a JSON parser error", async ({
+  page,
+}) => {
+  await page.route("**/api/signup", (route) =>
+    route.fulfill({
+      status: 404,
+      contentType: "text/plain",
+      body: "The page could not be found",
+    }),
+  );
+  await page.goto("http://localhost:5173");
+  await page.getByText("Create account").click();
+  await page.locator("[name=email]").fill("sample@example.org");
+  await page.locator("[name=password]").fill(crypto.randomUUID());
+  await page.locator("[name=address]").fill("Test address");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("alert")).toContainText("API could not be found");
+});

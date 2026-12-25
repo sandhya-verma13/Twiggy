@@ -56,13 +56,17 @@ const initial: Profile = {
   lng: null,
 };
 const money = (n: number) => "₹" + (n / 100).toLocaleString("en-IN");
+// Local development and Docker use a same-origin proxy. Vercel can call a hosted API directly.
+const apiOrigin = (import.meta.env.VITE_API_ORIGIN || "")
+  .trim()
+  .replace(/\/+$/, "");
 async function api(
   path: string,
   data?: object,
   method = data ? "POST" : "GET",
   signal?: AbortSignal,
 ) {
-  const r = await fetch("/api/" + path, {
+  const r = await fetch(apiOrigin + "/api/" + path, {
     method,
     headers: {
       Authorization: "Bearer " + sessionStorage.token,
@@ -70,7 +74,25 @@ async function api(
     },
     body: JSON.stringify(data),
     signal,
+  }).catch((error) => {
+    if (signal?.aborted) throw error;
+    throw Error("Could not connect to Twiggy. Please try again in a moment.");
   });
+  const contentType = r.headers.get("content-type") || "";
+  if (
+    !contentType.includes("application/json") &&
+    !(
+      r.ok &&
+      (path === "events" || path === "chat") &&
+      contentType.includes("text/event-stream")
+    )
+  ) {
+    throw Error(
+      r.status === 404
+        ? "The Twiggy API could not be found. Check the deployment's API address."
+        : "The Twiggy service is unavailable. Please try again shortly.",
+    );
+  }
   if (!r.ok) {
     if (r.status === 401 && sessionStorage.token) {
       sessionStorage.removeItem("token");

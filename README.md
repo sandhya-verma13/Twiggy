@@ -4,7 +4,7 @@ Twiggy Genie is a food-ordering demo that lets you browse menus, build a cart in
 
 **3,000 dishes · 120 restaurants · 6 cities · 13 MCP tools**
 
-[Quick start](#quick-start) · [Local AI with Ollama](#local-ai-with-ollama) · [API and MCP](#api-and-mcp) · [Evaluation results](#evaluation-results) · [Architecture](ARCHITECTURE.md)
+[Quick start](#quick-start) · [Deploy](#vercel-deployment) · [Local AI with Ollama](#local-ai-with-ollama) · [API and MCP](#api-and-mcp) · [Evaluation results](#evaluation-results) · [Architecture](ARCHITECTURE.md)
 
 ## Reviewer guide
 
@@ -315,6 +315,52 @@ npx playwright test tests/demo.spec.ts
 ```
 
 For a deployed instance, set `DEMO_URL` to its public HTTPS address before running the same test. Verify the link from a second device without a developer session. The test creates two demo accounts and adds one cart item without placing an order.
+
+## Vercel deployment
+
+Use Vercel for the web app, Render for FastAPI and MCP, and MongoDB Atlas for storage. This setup connects the browser directly to the hosted API. Publish the changes to your GitHub branch before importing it into either service.
+
+### 1. Prepare the database
+
+Create a [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and a database user with read/write access to a dedicated database named `twiggy`. Copy the driver connection string, replace the password placeholder with the URL-encoded password and store it only on the backend. Allow the backend service's outbound IP ranges in Atlas Network Access. If the first deploy starts before the IPs are allowed, retry after adding them.
+
+### 2. Create the backend
+
+In [Render](https://dashboard.render.com/), create a **Web Service** from the GitHub repository. Leave the root directory blank and choose Python 3. Use these settings for a single demo instance.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `python -m scripts.seed && python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT` |
+| Health check | `/healthz` |
+
+Set these environment variables in Render. Replace the examples with your own values.
+
+| Variable | Value |
+| --- | --- |
+| `PYTHON_VERSION` | `3.12.13` |
+| `PORT` | `10000` |
+| `MONGO_URI` | Atlas driver connection string |
+| `DB_NAME` | `twiggy` |
+| `JWT_SECRET` | A new secret generated as described in [environment setup](#configure-the-environment) |
+| `AGENT_MODE` | `local` for rules without inference fees |
+| `MCP_URL` | `http://127.0.0.1:10000/mcp` |
+| `ALLOWED_HOSTS` | `127.0.0.1:*,localhost:*,your-api.onrender.com` |
+| `FRONTEND_ORIGINS` | Set this after step 3 to your exact production URL, such as `https://your-app.vercel.app` |
+
+Replace the Render hostname in `ALLOWED_HOSTS` with your assigned hostname. Check `https://your-api.onrender.com/healthz` for a successful database ping. The seed runs on each restart with this demo command. Use a separate seed job for production.
+
+### 3. Import the frontend
+
+Open [Vercel New Project](https://vercel.com/new) and import the same repository. Set **Root Directory** to `frontend`. The [Vercel configuration](frontend/vercel.json) selects Vite, `npm ci`, `npm run build` and `dist`. Choose Node.js 24.
+
+Add **only** `VITE_API_ORIGIN=https://your-api.onrender.com` in Vercel. Use the actual backend origin without `/api`. Vite exposes this value to browsers. Keep all keys, tokens and MongoDB credentials on the backend. Deploy again if you change the frontend variable.
+
+### 4. Connect and verify
+
+Copy the stable Vercel production URL into `FRONTEND_ORIGINS` on Render and let it restart. Use comma-separated exact origins for additional domains. The demo button needs `POST /api/eval/token` enabled. Rate-limit it before sharing the site. Test the production URL in a private window using [these checks](#private-window-check). For external MCP clients use the Render URL with `/mcp`.
+
+**AI hosting:** A hosted API cannot reach Ollama on your laptop via loopback. The rules setting above enables ordering without a model. For Qwen3, use a backend host with enough memory to run Ollama alongside FastAPI, bind Ollama to loopback and use `AGENT_MODE=ollama`. Alternatively use a hosted model with `AGENT_MODE=llm` and backend-only credentials.
 
 ## Deployment notes
 

@@ -6,6 +6,9 @@ from backend.commerce import operations
 hosts = os.getenv("ALLOWED_HOSTS", "localhost:*,127.0.0.1:*,localhost,127.0.0.1").split(
     ","
 )
+if render_host := os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    hosts.append(render_host)
+
 server = FastMCP(
     "Twiggy Genie",
     stateless_http=True,
