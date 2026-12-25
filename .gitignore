@@ -1,0 +1,14 @@
+.env
+.venv/
+node_modules/
+dist/
+__pycache__/
+.*_cache/
+.local/
+evaluations/results*.json
+*.log
+test-results/
+playwright-report/
+.vscode/
+.env.*
+!.env.example

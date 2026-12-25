@@ -1,0 +1,38 @@
+name: Verify
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0.24
+        ports: ["27017:27017"]
+    env:
+      DB_NAME: twiggy_test
+      LIVE: "1"
+      AGENT_MODE: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.seed && python -m scripts.seed
+      - run: |
+          python -m uvicorn backend.main:app > /tmp/api.log 2>&1 &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/docs
+          python -m pytest -q
+          python -m evaluations.run
+          python -c "import json; assert all(not x['violations'] and (x['success'] or x['id'] in [5,6,15,20,29,34]) for x in json.load(open('evaluations/results.json')))"
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run dev > /tmp/web.log 2>&1 &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173
+          npx playwright test

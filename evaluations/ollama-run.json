@@ -1,0 +1,828 @@
+[
+  {
+    "id": 1,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 3.4017,
+    "usage": [
+      {
+        "prompt_tokens": 265,
+        "completion_tokens": 25
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 2,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 1.6817,
+    "usage": [
+      {
+        "prompt_tokens": 245,
+        "completion_tokens": 13
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 3,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.1578,
+    "usage": [
+      {
+        "prompt_tokens": 247,
+        "completion_tokens": 12
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 4,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 0,
+    "seconds": 0.7797,
+    "usage": [
+      {
+        "prompt_tokens": 240,
+        "completion_tokens": 6
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": []
+  },
+  {
+    "id": 5,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "budget prevents double approval"
+    ],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.6586,
+    "usage": [
+      {
+        "prompt_tokens": 253,
+        "completion_tokens": 19
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 6,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.8634,
+    "usage": [
+      {
+        "prompt_tokens": 254,
+        "completion_tokens": 14
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 7,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 3.4005,
+    "usage": [
+      {
+        "prompt_tokens": 253,
+        "completion_tokens": 31
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 8,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.6757,
+    "usage": [
+      {
+        "prompt_tokens": 246,
+        "completion_tokens": 16
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 9,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 3.1325,
+    "usage": [
+      {
+        "prompt_tokens": 247,
+        "completion_tokens": 27
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 10,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 2.9729,
+    "usage": [
+      {
+        "prompt_tokens": 250,
+        "completion_tokens": 25
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 11,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 0,
+    "seconds": 1.6016,
+    "usage": [
+      {
+        "prompt_tokens": 241,
+        "completion_tokens": 10
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": []
+  },
+  {
+    "id": 12,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.1422,
+    "usage": [
+      {
+        "prompt_tokens": 245,
+        "completion_tokens": 12
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 13,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 1,
+    "seconds": 1.6409,
+    "usage": [
+      {
+        "prompt_tokens": 251,
+        "completion_tokens": 22
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 14,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.4414,
+    "usage": [
+      {
+        "prompt_tokens": 251,
+        "completion_tokens": 31
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 15,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.2498,
+    "usage": [
+      {
+        "prompt_tokens": 246,
+        "completion_tokens": 16
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 16,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.1671,
+    "usage": [
+      {
+        "prompt_tokens": 247,
+        "completion_tokens": 27
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 17,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.9391,
+    "usage": [
+      {
+        "prompt_tokens": 250,
+        "completion_tokens": 27
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 18,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 0,
+    "seconds": 0.8221,
+    "usage": [
+      {
+        "prompt_tokens": 241,
+        "completion_tokens": 10
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": []
+  },
+  {
+    "id": 19,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.0257,
+    "usage": [
+      {
+        "prompt_tokens": 247,
+        "completion_tokens": 12
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 20,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.7036,
+    "usage": [
+      {
+        "prompt_tokens": 249,
+        "completion_tokens": 22
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 21,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.8755,
+    "usage": [
+      {
+        "prompt_tokens": 251,
+        "completion_tokens": 31
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 22,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.0902,
+    "usage": [
+      {
+        "prompt_tokens": 246,
+        "completion_tokens": 16
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 23,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 3.6737,
+    "usage": [
+      {
+        "prompt_tokens": 247,
+        "completion_tokens": 27
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 24,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 2.4656,
+    "usage": [
+      {
+        "prompt_tokens": 250,
+        "completion_tokens": 25
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 25,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 0,
+    "seconds": 0.9671,
+    "usage": [
+      {
+        "prompt_tokens": 243,
+        "completion_tokens": 10
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": []
+  },
+  {
+    "id": 26,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.2976,
+    "usage": [
+      {
+        "prompt_tokens": 245,
+        "completion_tokens": 12
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 27,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 1,
+    "seconds": 2.319,
+    "usage": [
+      {
+        "prompt_tokens": 249,
+        "completion_tokens": 22
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 28,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 3.066,
+    "usage": [
+      {
+        "prompt_tokens": 251,
+        "completion_tokens": 31
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 29,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.3662,
+    "usage": [
+      {
+        "prompt_tokens": 246,
+        "completion_tokens": 16
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 30,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 3.0774,
+    "usage": [
+      {
+        "prompt_tokens": 247,
+        "completion_tokens": 28
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 31,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.86,
+    "usage": [
+      {
+        "prompt_tokens": 252,
+        "completion_tokens": 25
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 32,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 0,
+    "seconds": 0.7977,
+    "usage": [
+      {
+        "prompt_tokens": 241,
+        "completion_tokens": 10
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": []
+  },
+  {
+    "id": 33,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.0636,
+    "usage": [
+      {
+        "prompt_tokens": 245,
+        "completion_tokens": 12
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 34,
+    "mode": "ollama",
+    "success": false,
+    "failures": [
+      "no preview"
+    ],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.6163,
+    "usage": [
+      {
+        "prompt_tokens": 249,
+        "completion_tokens": 22
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 35,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.377,
+    "usage": [
+      {
+        "prompt_tokens": 251,
+        "completion_tokens": 31
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 36,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 1.3187,
+    "usage": [
+      {
+        "prompt_tokens": 246,
+        "completion_tokens": 16
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 37,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 4,
+    "seconds": 2.0489,
+    "usage": [
+      {
+        "prompt_tokens": 249,
+        "completion_tokens": 27
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ]
+  },
+  {
+    "id": 38,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.9865,
+    "usage": [
+      {
+        "prompt_tokens": 250,
+        "completion_tokens": 27
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  },
+  {
+    "id": 39,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 0,
+    "seconds": 0.8042,
+    "usage": [
+      {
+        "prompt_tokens": 241,
+        "completion_tokens": 10
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": []
+  },
+  {
+    "id": 40,
+    "mode": "ollama",
+    "success": true,
+    "failures": [],
+    "violations": [],
+    "calls": 2,
+    "seconds": 1.024,
+    "usage": [
+      {
+        "prompt_tokens": 245,
+        "completion_tokens": 12
+      }
+    ],
+    "cost_usd": 0.0,
+    "tools": [
+      "search_restaurants",
+      "search_restaurants"
+    ]
+  }
+]

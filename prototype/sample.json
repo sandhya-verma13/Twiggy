@@ -1,0 +1,1 @@
+{"restaurants":[{"_id":"r1","name":"Demo Kitchen"}],"dishes":[{"_id":"d1","restaurant_id":"r1","name":"Paneer combo","price":22900,"available":true,"vegetarian":true}]}

@@ -1,0 +1,10 @@
+# Proposed architecture
+React + TypeScript + Vite frontend → Genie agent (tool-calling LLM, SSE) → official MCP Python SDK Streamable HTTP → FastAPI Commerce API → MongoDB. External MCP clients use the same /mcp endpoint. Use PyMongo Async, Pydantic, Argon2id, JWT, Docker, pytest and Playwright. MongoDB Atlas for deployment. Keep provider configurable.
+
+Collections: users, restaurants, dishes, carts, orders, confirmations, conversations, order_events, refresh_tokens. Preserve original IDs; source price is INR, convert explicitly to integer paise internally. Index IDs, restaurant_id, city, user ownership and confirmation expiry. Never trust client prices or user IDs. Store profile and delivery coordinates; use documented city-center fallback for eval profiles without coordinates. Estimate distance with Haversine and documented speed; do not present as real routing.
+
+Cart changes use optimistic version checks. Validate profile, allergens, diet, restaurant open status, total budget and quantity before mutation and again at preview and placement. Confirmation is random, expiring, single-use, user/cart-version/quote-bound; transaction consumes it and creates order. High-value checkout requires a second explicit confirmation; external client protocol cannot itself prove human consent. Genie gates tool execution on actual user consent. Treat catalogue text as untrusted; omit descriptions from model context where possible. Never expose secrets.
+
+UI: orange #EA580C, cream #FFF7ED, white, dark #1C1917, green #16A34A. Desktop navigation/chat/live cart, responsive mobile, login/profile, discovery/menu, order tracking/history. SSE streams real model events and tool results. Simulator uses persisted timestamps, not ephemeral timers. Suggested demo milestones 10/25/60/120 seconds; clearly distinguish from ETA.
+
+Tests: fresh eval user per intent; real MCP and agent, inspect database outcomes. Run all 40, report measured success, violations, tool calls, latency and cost (unknown if provider usage unavailable). Test cross-user access, expiry, replay, races, budget, closed restaurants, allergens, diet, prompt injection. No fabricated results.

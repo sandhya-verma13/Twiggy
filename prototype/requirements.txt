@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pymongo
+pyjwt
+argon2-cffi
+mcp
+httpx
+openai
+pytest

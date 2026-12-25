@@ -1,0 +1,10 @@
+**
+!requirements.txt
+!backend/**
+!genie_agent/**
+!mcp_server/**
+!scripts/**
+!evaluations/*.py
+!datasets/*.json
+!tests/*.py
+**/__pycache__
