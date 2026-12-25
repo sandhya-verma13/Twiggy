@@ -15,10 +15,13 @@ test("signup, commerce, tracking and mobile chat", async ({ page }) => {
   await page.getByRole("button", { name: "Explore" }).click();
   await expect(page.getByText("3,000 dishes")).toBeVisible();
   await page.getByLabel("Catalogue page").first().selectOption("125");
-  await expect(page.getByText(/D3000/)).toBeVisible();
+  await expect(page.locator(".dish-grid article").last()).toContainText(
+    "Chilli Paneer (Special)",
+  );
   await page.getByLabel("Search catalogue").fill("D0001");
   await expect(page.locator(".dish-grid article")).toHaveCount(1);
-  await expect(page.getByText(/D0001/)).toBeVisible();
+  await expect(page.locator(".dish-grid")).toContainText("Mysore Masala Dosa");
+  await expect(page.locator(".dish-grid")).not.toContainText("D0001");
   await page.getByRole("button", { name: "Nearby kitchens" }).click();
   await expect
     .poll(() =>
@@ -60,12 +63,22 @@ test("signup, commerce, tracking and mobile chat", async ({ page }) => {
   await page.getByText("Cancel order").click();
   await expect(page.getByText("CANCELLED")).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole("button", { name: "Genie" }).click();
+  await page.getByRole("button", { name: "Genie", exact: true }).click();
+  await expect(page.locator(".thread")).not.toContainText(
+    /Ollama|qwen|show desserts|showdataset/i,
+  );
   await page.getByLabel("Message").fill("order dosa");
   await page.getByText("Send").click();
   await expect(page.getByText(/Reply yes or no/)).toBeVisible({
     timeout: 60000,
   });
+  await page
+    .locator(".thread details")
+    .first()
+    .evaluate((el) => ((el as HTMLDetailsElement).open = true));
+  await expect(page.locator(".thread")).not.toContainText(
+    /D\d{4}|R\d{3}|Model request|confirmation_id/,
+  );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);

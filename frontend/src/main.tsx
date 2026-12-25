@@ -107,6 +107,36 @@ async function listen(
       if (c.startsWith("data: ")) onEvent(JSON.parse(c.slice(6)));
   }
 }
+function displayMessage(value: string) {
+  return value
+    .replace(/\b[DR]\d{3,4}\b/gi, "")
+    .replace(/Please specify its dish ID\./gi, "Please name the dish.")
+    .trim();
+}
+
+function activitySummary(trace: Trace) {
+  if (trace.error) return "This step couldn’t be completed.";
+  const result = trace.result as {
+    result?: unknown[];
+    items?: Dish[];
+    total_paise?: number;
+    status?: string;
+    order?: Order;
+    second_preview?: Preview;
+  } | null;
+  const entries = Array.isArray(result) ? result : result?.result;
+  if (Array.isArray(entries))
+    return entries.length + " " + (entries.length === 1 ? "result" : "results");
+  const cart = result?.order ?? result?.second_preview ?? result;
+  if (cart?.items)
+    return cart.items.length
+      ? cart.items.map((d) => d.quantity + " × " + d.name).join(", ") +
+          " · " +
+          money(cart.total_paise ?? 0)
+      : "Your cart is empty.";
+  return result?.status?.replaceAll("_", " ") ?? "Completed";
+}
+
 function DishPhoto({ dish }: { dish: Pick<Dish, "name"> }) {
   const base = dish.name.replace(/ \((Large|Regular|Combo|Special)\)$/, "");
   const slug = base
@@ -127,6 +157,7 @@ function DishPhoto({ dish }: { dish: Pick<Dish, "name"> }) {
 type Entry = Omit<Dish, "quantity" | "eta_minutes"> & {
   city: string;
   restaurant: string;
+  rating: number;
   reasons: string[];
 };
 type Results = {
@@ -135,6 +166,47 @@ type Results = {
   size: number;
   cities: string[];
 };
+const categories = [
+  ["Biryani", "veg_dum_biryani"],
+  ["Dosa", "masala_dosa"],
+  ["Paneer", "kadai_paneer"],
+  ["Noodles", "veg_hakka_noodles"],
+  ["Chaat", "sprouts_chaat"],
+  ["Roll", "chicken_kathi_roll"],
+  ["Salad", "quinoa_salad"],
+  ["Brownie", "chocolate_brownie"],
+  ["Idli", "idli_sambar"],
+  ["Pav", "pav_bhaji"],
+  ["Jamun", "gulab_jamun"],
+];
+const paths = {
+  Explore: "M12 3a9 9 0 1 0 .01 0 M16 8l-2.7 5.3L8 16l2.7-5.3z",
+  Genie: "M10 4Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 4M19 2v6M16 5h6",
+  Orders: "M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6",
+  Profile: "M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0",
+  Cart: "M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4",
+  Search: "M10 3a7 7 0 1 0 .01 0M15 15l6 6",
+  Pin: "M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M12 6a3 3 0 1 0 .01 0",
+  Exit: "M10 4H4v16h6M9 12h12M16 7l5 5-5 5",
+  Logo: "M2 17h20M4 14a8 8 0 0 1 16 0M12 6V3M10 3h4M6 20h12",
+};
+function Icon({ name }: { name: keyof typeof paths }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="21"
+      height="21"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
 function Catalogue({
   add,
   busy,
@@ -149,6 +221,7 @@ function Catalogue({
     [city, choose] = useState(""),
     [data, show] = useState<Results>(),
     [error, fail] = useState("");
+  const strip = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -208,54 +281,107 @@ function Catalogue({
     </div>
   );
   return (
-    <div ref={top}>
-      <h2>
-        {data
-          ? data.total.toLocaleString("en-IN") + " dishes"
-          : "Loading dishes?"}
-      </h2>
-      <p>
-        Browse every kitchen. Ordering depends on your delivery city and
-        profile.
-      </p>
-      <div className="row catalogue-search">
-        <input
-          type="search"
-          maxLength={80}
-          aria-label="Search catalogue"
-          placeholder="Dish, restaurant or ID"
-          value={q}
-          onChange={(e) => {
-            search(e.target.value);
-            setPage(1);
-          }}
-        />
-        <select
-          aria-label="Filter city"
-          value={city}
-          onChange={(e) => {
-            choose(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All cities</option>
-          {data?.cities.map((c) => (
-            <option key={c}>{c}</option>
+    <div>
+      <div className="hero">
+        <div className="hero-content">
+          <span className="eyebrow">TWIGGY PICKS</span>
+          <h1>What sounds good?</h1>
+          <div className="finder">
+            <Icon name="Search" />
+            <input
+              type="search"
+              maxLength={80}
+              aria-label="Search catalogue"
+              placeholder="Search food or kitchens"
+              value={q}
+              onChange={(e) => {
+                search(e.target.value);
+                setPage(1);
+              }}
+            />
+            <select
+              aria-label="Filter city"
+              value={city}
+              onChange={(e) => {
+                choose(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All cities</option>
+              {data?.cities.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div className="row category-title">
+        <h2>Pick a craving</h2>
+        <div className="arrows">
+          {[-1, 1].map((n) => (
+            <button
+              key={n}
+              aria-label={n === 1 ? "Next categories" : "Previous categories"}
+              onClick={() =>
+                strip.current?.scrollBy({ left: n * 310, behavior: "smooth" })
+              }
+            >
+              {n === 1 ? "→" : "←"}
+            </button>
           ))}
-        </select>
+        </div>
+      </div>
+      <div className="categories" ref={strip}>
+        {categories.map(([label, file]) => (
+          <button
+            key={label}
+            aria-pressed={q === label}
+            onClick={() => {
+              search(q === label ? "" : label);
+              setPage(1);
+            }}
+          >
+            <img alt="" src={"/dishes/" + file + ".jpg"} />
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="row result-title" ref={top}>
+        <h2 aria-live="polite">
+          {data
+            ? data.total.toLocaleString("en-IN") +
+              (data.total === 1 ? " dish" : " dishes")
+            : "Loading dishes…"}
+        </h2>
+        {(q || city) && (
+          <button
+            className="light"
+            onClick={() => {
+              choose("");
+              search("");
+              setPage(1);
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+        {pager}
       </div>
       {error ? (
         <p role="alert">{error}</p>
       ) : (
         <>
-          {pager}
           {data?.total === 0 && <p>No dishes match these filters.</p>}
           <div className="dish-grid">
             {data?.items.map((d) => (
               <article key={d.id}>
-                <DishPhoto dish={d} />
+                <div className="cover">
+                  <DishPhoto dish={d} />
+                  <b className="rating">★ {d.rating.toFixed(1)}</b>
+                </div>
                 <small>
-                  {d.id} ? {d.veg_type} ? {d.city}
+                  <i className={"diet-dot " + d.veg_type} />
+                  {d.veg_type} · {d.city}
                 </small>
                 <h3>{d.name}</h3>
                 <span>{d.restaurant}</span>
@@ -272,7 +398,7 @@ function Catalogue({
                   </button>
                 </div>
                 {d.reasons.length > 0 && (
-                  <span className="reason">{d.reasons.join(" ? ")}</span>
+                  <span className="reason">{d.reasons.join(" · ")}</span>
                 )}
               </article>
             ))}
@@ -286,8 +412,7 @@ function Catalogue({
 
 function App() {
   const [all, showAll] = useState(true);
-  const [agent, setAgent] = useState("");
-  const [active, set] = useState(sessionStorage.token ? "Genie" : "Sign in"),
+  const [active, set] = useState(sessionStorage.token ? "Explore" : "Sign in"),
     [profile, P] = useState(initial),
     [error, E] = useState(""),
     [busy, B] = useState(false);
@@ -299,8 +424,19 @@ function App() {
     [selected, S] = useState<Place>();
   const [turns, T] = useState<Turn[]>([]),
     [input, I] = useState(""),
-    [progress, A] = useState(""),
-    [delta, D] = useState("");
+    [progress, A] = useState("");
+  const bag = useRef<HTMLElement>(null);
+  const [bagVisible, setBagVisible] = useState(false);
+  useEffect(() => {
+    if (!bag.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBagVisible(entry.isIntersecting),
+      { rootMargin: "0px 0px -80px" },
+    );
+    observer.observe(bag.current);
+    return () => observer.disconnect();
+  }, []);
+  const quantity = cart?.items.reduce((sum, d) => sum + d.quantity, 0) ?? 0;
   const bottom = useRef<HTMLDivElement>(null);
   const logged = !!sessionStorage.token;
   async function refresh() {
@@ -325,7 +461,6 @@ function App() {
     const abort = new AbortController();
     run(async () => {
       P(await json("profile"));
-      setAgent((await json("agent")).label);
       T(await json("conversation"));
       await refresh();
       R(await json("search_restaurants", { include_closed: true }));
@@ -381,14 +516,11 @@ function App() {
     run(async () => {
       I("");
       Q(undefined);
-      D("");
       A("Thinking…");
       const turn: Turn = { text, reply: "", trace: [] };
       T([...turns, turn]);
       await listen("chat", { text }, (e) => {
-        if (e.type === "provider") setAgent(e.value);
         if (e.type === "fallback") turn.mode = "local_fallback";
-        if (e.type === "delta") D((s) => s + e.value);
         if (e.type === "tool") A(e.value.replaceAll("_", " ") + "…");
         if (e.type === "result") {
           turn.trace.push(e.value);
@@ -411,16 +543,40 @@ function App() {
       key={active + JSON.stringify(profile)}
       onSubmit={submit}
     >
-      <h2>{active}</h2>
+      <div>
+        <h2>{active}</h2>
+        {!logged && (
+          <p>
+            {active === "Sign in"
+              ? "Welcome back. Your next meal is waiting."
+              : "Tell us where to deliver and what you like."}
+          </p>
+        )}
+      </div>
       {!logged && (
         <>
           <label>
             Email
-            <input type="email" name="email" required />
+            <input
+              placeholder="you@example.com"
+              autoComplete="email"
+              type="email"
+              name="email"
+              required
+            />
           </label>
           <label>
             Password
-            <input type="password" name="password" minLength={8} required />
+            <input
+              placeholder="At least 8 characters"
+              autoComplete={
+                active === "Sign in" ? "current-password" : "new-password"
+              }
+              type="password"
+              name="password"
+              minLength={8}
+              required
+            />
           </label>
         </>
       )}
@@ -533,7 +689,12 @@ function App() {
   );
   const brand = (
     <strong className="brand">
-      <b>✦</b> twiggy <em>genie</em>
+      <b>
+        <Icon name="Logo" />
+      </b>
+      <span>
+        twiggy<em>genie</em>
+      </span>
     </strong>
   );
   const alert = error && (
@@ -544,14 +705,20 @@ function App() {
   if (!logged)
     return (
       <main className="welcome">
-        <section>
+        <section className="welcome-art">
           {brand}
-          <h1>
-            Good food,
-            <br />
-            your way.
-          </h1>
-          <p>Discover local kitchens with your diet and budget in mind.</p>
+          <div className="welcome-copy">
+            <span className="eyebrow">6 CITIES · 120 KITCHENS</span>
+            <h1>
+              Good food,
+              <br />
+              your way.
+            </h1>
+            <p>
+              Explore 3,000 dishes or ask Genie to find a meal that fits your
+              taste and budget.
+            </p>
+          </div>
         </section>
         <section>
           {alert}
@@ -563,8 +730,15 @@ function App() {
     <>
       <header>
         {brand}
+        <button className="delivery" onClick={() => set("Profile")}>
+          <Icon name="Pin" />
+          <span>
+            <strong>{profile.city}</strong> · {profile.diet}
+            <small>{profile.address || "Set delivery address"}</small>
+          </span>
+        </button>
         <nav>
-          {["Genie", "Explore", "Orders", "Profile"].map((x) => (
+          {(["Explore", "Genie", "Orders", "Profile"] as const).map((x) => (
             <button
               key={x}
               className={x === active ? "" : "light"}
@@ -573,31 +747,40 @@ function App() {
                   showAll(true);
                   S(undefined);
                 }
+                window.scrollTo(0, 0);
                 set(x);
                 E("");
               }}
             >
+              <Icon name={x} />
               {x}
             </button>
           ))}
         </nav>
         <button
-          className="light"
+          className="bag-link"
+          onClick={() =>
+            bag.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        >
+          <Icon name="Cart" />
+          Cart ({quantity})
+        </button>
+        <button
+          title="Sign out"
+          aria-label="Sign out"
+          className="exit"
           onClick={() => {
             sessionStorage.removeItem("token");
             location.reload();
           }}
         >
-          Sign out
+          <Icon name="Exit" />
         </button>
       </header>
       {alert}
-      <main>
-        <section className="panel">
-          <small>
-            ⌖ {profile.city} · {profile.diet}{" "}
-            {profile.budget && " · " + money(profile.budget * 100) + " limit"}
-          </small>
+      <main className="workspace">
+        <section className={active === "Explore" ? "discovery" : "panel"}>
           {active === "Explore" && (
             <div className="browse-tabs">
               <button
@@ -622,7 +805,6 @@ function App() {
           ) : active === "Genie" ? (
             <>
               <div className="thread">
-                <small>{agent}</small>
                 <h1>What sounds good?</h1>
                 {!turns.length && (
                   <>
@@ -633,7 +815,6 @@ function App() {
                     {[
                       "Something spicy under ₹300",
                       "Find a dosa",
-                      "Show desserts",
                       "Preview my cart",
                     ].map((x) => (
                       <button
@@ -650,37 +831,29 @@ function App() {
                 )}
                 {turns.map((t, i) => (
                   <article key={i}>
-                    <div className="bubble">{t.text}</div>
+                    {!/^show\s*(?:desserts|data\s*set)[.!?]*$/i.test(
+                      t.text.trim(),
+                    ) &&
+                      displayMessage(t.text) && (
+                        <div className="bubble">{displayMessage(t.text)}</div>
+                      )}
                     {t.trace.map((x, j) => (
                       <details key={j}>
                         <summary>
                           {x.error ? "!" : "✓"} {x.name.replaceAll("_", " ")}
                         </summary>
-                        <pre>
-                          {JSON.stringify(
-                            { input: x.args, output: x.result },
-                            null,
-                            2,
-                          )}
-                        </pre>
+                        <p>{activitySummary(x)}</p>
                       </details>
                     ))}
                     {t.mode === "local_fallback" && (
                       <small>
-                        Local rules used because OpenAI credits were
-                        unavailable.
+                        Using basic ordering while the assistant is unavailable.
                       </small>
                     )}
-                    <p>{t.reply}</p>
+                    <p>{displayMessage(t.reply)}</p>
                   </article>
                 ))}
                 {progress && <small>{progress}</small>}
-                {delta && (
-                  <details>
-                    <summary>Model request</summary>
-                    <pre>{delta}</pre>
-                  </details>
-                )}
                 <div ref={bottom} />
               </div>
               <form
@@ -834,11 +1007,31 @@ function App() {
             </>
           )}
         </section>
-        <aside className="panel">
-          <small>YOUR BAG · {cart?.items.length || 0}</small>
-          <h2>{preview ? "Review order" : "Live cart"}</h2>
+        <aside ref={bag} className="panel">
+          <div className="row">
+            <h2>{preview ? "Review order" : "Your cart"}</h2>
+            <span className="count">{quantity}</span>
+          </div>
+          {profile.budget && (
+            <small>{money(profile.budget * 100)} budget</small>
+          )}
           {!cart?.items.length ? (
-            <p>Add a dish from Explore or ask Genie for a recommendation.</p>
+            <div className="empty">
+              <div>
+                <Icon name="Cart" />
+              </div>
+              <h3>Your cart is empty</h3>
+              <p>Add a dish from Explore or ask Genie for a recommendation.</p>
+              <button
+                className="chip"
+                onClick={() => {
+                  set(active === "Genie" ? "Explore" : "Genie");
+                  window.scrollTo(0, 0);
+                }}
+              >
+                {active === "Genie" ? "Explore dishes" : "Ask Genie"}
+              </button>
+            </div>
           ) : (
             <>
               {cart.items.map((d) => (
@@ -926,6 +1119,7 @@ function App() {
             </>
           )}
           <button
+            hidden={!quantity}
             className="light"
             disabled={busy}
             onClick={() => change("clear_cart")}
@@ -938,6 +1132,20 @@ function App() {
           </p>
         </aside>
       </main>
+      {!!quantity && !bagVisible && (
+        <button
+          className="mobile-cart"
+          onClick={() =>
+            bag.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        >
+          <span>
+            {quantity} {quantity === 1 ? "item" : "items"} ·{" "}
+            {money(cart!.total_paise)}
+          </span>{" "}
+          View cart →
+        </button>
+      )}
     </>
   );
 }

@@ -114,7 +114,7 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-Open [Twiggy Genie](http://localhost:5173). The chat header should show **Ollama / qwen3:1.7b**. Send `Find a dosa` and expand **Model request** to inspect the streamed intent. The first request may take longer while the model loads.
+Open [Twiggy Genie](http://localhost:5173). Open Genie, send `Find a dosa` and expand the search step to see the result count. The first request may take longer while the model loads.
 
 ### Agent modes
 

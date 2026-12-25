@@ -21,10 +21,21 @@ test("demo access works in a fresh browser and isolates visitors", async ({
   }
   const a = await visit();
   await a.getByRole("button", { name: "Explore" }).click();
+  await a.setViewportSize({ width: 375, height: 812 });
+  await a.getByRole("button", { name: "Dosa", exact: true }).click();
+  await expect(a.getByLabel("Search catalogue")).toHaveValue("Dosa");
+  await expect(a.getByText("Clear filters")).toBeVisible();
+  await a.getByText("Clear filters").click();
+  await expect(a.getByLabel("Search catalogue")).toHaveValue("");
   await a.getByLabel("Search catalogue").fill("D0001");
   await expect(a.locator(".dish-grid article")).toHaveCount(1);
   await a.getByRole("button", { name: "Add", exact: true }).click();
   await expect(a.locator("aside")).toContainText("Mysore Masala Dosa");
+  await a.getByRole("button", { name: "Cart (1)", exact: true }).click();
+  await expect(a.getByText("Preview order")).toBeInViewport();
+  expect(
+    await a.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
   const b = await visit();
   await expect(b.locator("aside")).toContainText("Add a dish");
   await expect(b.locator("aside")).not.toContainText("Mysore Masala Dosa");
